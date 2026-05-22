@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sibu Hospital | Tempahan Suntikan Vaksin Influenza 2026</title>
+    
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src 'self' https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com;">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f0fdf4; }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .hidden { display: none !important; }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #16a34a;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* iOS Safari Dropdown Arrow Custom Styling Reset */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='none' stroke='%234b5563' stroke-width='2' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><path stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'></path></svg>");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.25em;
+            padding-right: 2.5rem !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 text-gray-800">
+
+    <div class="max-w-2xl mx-auto glass-panel rounded-2xl shadow-xl overflow-hidden border border-green-100">
+        <!-- Kepala Halaman -->
+        <div class="bg-green-600 p-6 text-white text-center relative">
+            <i class="fas fa-hospital-user text-4xl mb-3"></i>
+            <h1 class="text-2xl font-bold">Hospital Sibu</h1>
+            <p class="text-green-100 mt-1">Kempen Imunisasi Influenza Kakitangan 2026</p>
+        </div>
+
+        <!-- AMARAN JIKASCRIPT DISEKAT (PENTING UNTUK IPHONE/FILES APP) -->
+        <noscript>
+            <div class="bg-red-50 border-b border-red-200 p-6 text-red-800">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-exclamation-triangle text-2xl mt-0.5"></i>
+                    <div>
+                        <h4 class="font-bold text-base mb-1">Amaran: JavaScript Disekat</h4>
+                        <p class="text-sm leading-relaxed">
+                            Aplikasi ini tidak dapat berfungsi kerana iPhone anda menyekat JavaScript (biasanya berlaku apabila membuka fail .html terus dari WhatsApp atau Files app). 
+                        </p>
+                        <p class="text-sm font-semibold mt-2">
+                            Sila muat naik fail ini ke web hosting, atau buka menggunakan pelayar Safari/Chrome sebenar.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </noscript>
+
+        <!-- PANEL PAPAN PEMUKA (CAPACITY DASHBOARD) -->
+        <div class="bg-white border-b border-gray-100 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider">
+                    <i class="fas fa-chart-pie text-green-600 mr-1"></i> Status Slot Terkini
+                </h3>
+                <button type="button" id="refreshBtn" onclick="fetchSlotData()" class="text-xs bg-green-50 hover:bg-green-100 text-green-700 px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5">
+                    <i id="refreshIcon" class="fas fa-sync-alt"></i> Muat Semula
+                </button>
+            </div>
+
+            <!-- Total Slots Stat -->
+            <div class="bg-green-50 rounded-xl p-4 mb-4 border border-green-100 text-center">
+                <p class="text-xs text-green-800 font-medium uppercase">Jumlah Baki Slot Kosong</p>
+                <div class="text-3xl font-extrabold text-green-700 my-1" id="totalRemainingText">---</div>
+                <p class="text-xs text-gray-500">daripada 1,300 jumlah kapasiti maksimum</p>
+            </div>
+
+            <!-- Daily Breakdown Grid -->
+            <div id="dashboardGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- Day 1 -->
+                <div class="border border-gray-100 rounded-xl p-3 bg-gray-50/50">
+                    <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1">
+                        <span>8 Julai 2026</span>
+                        <span id="day1Percent" class="text-green-600">--%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 h-2 rounded-full mb-2 overflow-hidden">
+                        <div id="day1Bar" class="bg-green-500 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500 text-center font-medium" id="day1Text">-- / 550 slot tersedia</p>
+                </div>
+                <!-- Day 2 -->
+                <div class="border border-gray-100 rounded-xl p-3 bg-gray-50/50">
+                    <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1">
+                        <span>9 Julai 2026</span>
+                        <span id="day2Percent" class="text-green-600">--%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 h-2 rounded-full mb-2 overflow-hidden">
+                        <div id="day2Bar" class="bg-green-500 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500 text-center font-medium" id="day2Text">-- / 550 slot tersedia</p>
+                </div>
+                <!-- Day 3 -->
+                <div class="border border-gray-100 rounded-xl p-3 bg-gray-50/50">
+                    <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1">
+                        <span>10 Julai 2026</span>
+                        <span id="day3Percent" class="text-green-600">--%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 h-2 rounded-full mb-2 overflow-hidden">
+                        <div id="day3Bar" class="bg-green-500 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500 text-center font-medium" id="day3Text">-- / 220 slot tersedia</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Borang Utama -->
+        <form id="bookingForm" class="p-6 md:p-8 space-y-6">
+            
+            <!-- Kotak Mesej Ralat/Info -->
+            <div id="messageBox" class="hidden p-4 rounded-lg font-medium text-sm"></div>
+
+            <!-- Maklumat Peribadi -->
+            <div class="space-y-4">
+                <h2 class="text-lg font-semibold text-green-700 border-b pb-2"><i class="fas fa-user-circle mr-2"></i>Maklumat Kakitangan</h2>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Penuh (seperti dalam NRIC)</label>
+                    <input type="text" id="fullName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition text-base">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombor Kad Pengenalan (NRIC)</label>
+                    <input type="text" id="nric" required placeholder="Contoh: 900101135000" maxlength="14" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition text-base">
+                    <p class="text-xs text-gray-500 mt-1">Anda boleh menaip 12 digit nombor sahaja. Tanda sempang (-) akan dimasukkan secara automatik.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jawatan / Gelaran</label>
+                        <select id="position" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-white text-base">
+                            <option value="">-- Sila Pilih Jawatan --</option>
+                            <option value="Akauntan / Penolong Akauntan">Akauntan / Penolong Akauntan</option>
+                            <option value="Doktor (Pakar / MO / HO)">Doktor (Pakar / MO / HO)</option>
+                            <option value="Juru X-Ray">Juru X-Ray</option>
+                            <option value="Jurupulih Perubatan (Carakerja/Fisioterapi)">Jurupulih Perubatan (Carakerja/Fisioterapi)</option>
+                            <option value="Jururawat (KPJH/ PJ/ KJ/ SN/ JM)">Jururawat (KPJH/ PJ/ KJ/ SN/ JM)</option>
+                            <option value="Juruteknik Komputer">Juruteknik Komputer</option>
+                            <option value="Juruteknik Perubatan (Prostetik/Ortotik)">Juruteknik Perubatan (Prostetik/Ortotik)</option>
+                            <option value="Juruteknologi Makmal Perubatan">Juruteknologi Makmal Perubatan</option>
+                            <option value="Jurutera / Penolong Jurutera">Jurutera / Penolong Jurutera</option>
+                            <option value="Pegawai Dietetik">Pegawai Dietetik</option>
+                            <option value="Pegawai Kerja Sosial Perubatan">Pegawai Kerja Sosial Perubatan</option>
+                            <option value="Peg / Pen Teknologi Maklumat">Peg / Pen Teknologi Maklumat</option>
+                            <option value="Pegawai Khidmat Pelanggan">Pegawai Khidmat Pelanggan</option>
+                            <option value="Pegawai Optometri">Pegawai Optometri</option>
+                            <option value="Pegawai Pemulihan Perubatan (speech/ audio/carakerja/fisioterapi)">Pegawai Pemulihan Perubatan (speech/ audio/carakerja/fisioterapi)</option>
+                            <option value="Pegawai Psikologi (Kaunselor/ Klinikal)">Pegawai Psikologi (Kaunselor/ Klinikal)</option>
+                            <option value="Pegawai Sains">Pegawai Sains</option>
+                            <option value="Pegawai Tadbir Diplomatik">Pegawai Tadbir Diplomatik</option>
+                            <option value="Pegawai/ Penolong Peg Farmasi">Pegawai/ Penolong Peg Farmasi</option>
+                            <option value="Pegawai/ Penolong Peg/ Pembantu Penyediaan Makanan">Pegawai/ Penolong Peg/ Pembantu Penyediaan Makanan</option>
+                            <option value="Pegawai/Penolong Peg Tadbir">Pegawai/Penolong Peg Tadbir</option>
+                            <option value="Pekerja Awam">Pekerja Awam</option>
+                            <option value="Pemandu kenderaan">Pemandu kenderaan</option>
+                            <option value="Pembantu Awam">Pembantu Awam</option>
+                            <option value="Pembantu Operasi">Pembantu Operasi</option>
+                            <option value="Pembantu Perawatan Kesihatan">Pembantu Perawatan Kesihatan</option>
+                            <option value="Pembantu Perpustakaan">Pembantu Perpustakaan</option>
+                            <option value="Pembantu Tadbir">Pembantu Tadbir</option>
+                            <option value="Pen Peg Keselamatan / Pembantu keselamatan">Pen Peg Keselamatan / Pembantu keselamatan</option>
+                            <option value="Penolong Peg Hal Ehwal Islam">Penolong Peg Hal Ehwal Islam</option>
+                            <option value="Penolong Pegawai Penerangan">Penolong Pegawai Penerangan</option>
+                            <option value="Penolong Pegawai Perubatan">Penolong Pegawai Perubatan</option>
+                            <option value="Penyelia Asrama">Penyelia Asrama</option>
+                            <option value="PPKP/ PKA">PPKP/ PKA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan / Unit</label>
+                        <select id="department" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-white text-base">
+                            <option value="">-- Sila Pilih Jabatan/Unit --</option>
+                            <option value="Bahagian Pengurusan Kejururawatan">Bahagian Pengurusan Kejururawatan</option>
+                            <option value="Bahagian Pengurusan Pen Peg Perubatan">Bahagian Pengurusan Pen Peg Perubatan</option>
+                            <option value="CRC">CRC</option>
+                            <option value="CSSS">CSSS</option>
+                            <option value="Daycare">Daycare</option>
+                            <option value="Dewan Bedah (OT)">Dewan Bedah (OT)</option>
+                            <option value="High Dependency Unit">High Dependency Unit</option>
+                            <option value="ID ICU">ID ICU</option>
+                            <option value="Jabatan Anestesiologi">Jabatan Anestesiologi</option>
+                            <option value="Jabatan Bedah Mulut dan Maksilofasial">Jabatan Bedah Mulut dan Maksilofasial</option>
+                            <option value="Jabatan Dietetik & Sajian">Jabatan Dietetik & Sajian</option>
+                            <option value="Jabatan Farmasi">Jabatan Farmasi</option>
+                            <option value="Jabatan Kecemasan & Trauma">Jabatan Kecemasan & Trauma</option>
+                            <option value="Jabatan Neurosurgeri">Jabatan Neurosurgeri</option>
+                            <option value="Jabatan O&G">Jabatan O&G</option>
+                            <option value="Jabatan Oftalmologi">Jabatan Oftalmologi</option>
+                            <option value="Jabatan Otopedik">Jabatan Otopedik</option>
+                            <option value="Jabatan Otorinolaringologi">Jabatan Otorinolaringologi</option>
+                            <option value="Jabatan Patologi">Jabatan Patologi</option>
+                            <option value="Jabatan Pediatrik">Jabatan Pediatrik</option>
+                            <option value="Jabatan Pembedahan Am">Jabatan Pembedahan Am</option>
+                            <option value="Jabatan Pergigian Pediatrik">Jabatan Pergigian Pediatrik</option>
+                            <option value="Jabatan Perubatan (Am/Respi/Dermato/Nefro/Geriatrik/Neuromed/Rheumato)">Jabatan Perubatan (Am/Respi/Dermato/Nefro/Geriatrik/Neuromed/Rheumato)</option>
+                            <option value="Jabatan Perubatan Forensik">Jabatan Perubatan Forensik</option>
+                            <option value="Jabatan Psikiatri">Jabatan Psikiatri</option>
+                            <option value="Jabatan Rehabilitasi">Jabatan Rehabilitasi</option>
+                            <option value="Janatan Pengimejan & Diagnostik">Janatan Pengimejan & Diagnostik</option>
+                            <option value="Klinik Pakar">Klinik Pakar</option>
+                            <option value="Pejabat Pengurusan">Pejabat Pengurusan</option>
+                            <option value="Phlebotomi">Phlebotomi</option>
+                            <option value="QATU">QATU</option>
+                            <option value="Sumber Manusia">Sumber Manusia</option>
+                            <option value="Unit Akaun & Kewangan">Unit Akaun & Kewangan</option>
+                            <option value="Unit Endoskopi">Unit Endoskopi</option>
+                            <option value="Unit Fisioterapi">Unit Fisioterapi</option>
+                            <option value="Unit Hasil">Unit Hasil</option>
+                            <option value="Unit Hemodialysis">Unit Hemodialysis</option>
+                            <option value="Unit ICT">Unit ICT</option>
+                            <option value="Unit Kawalan Amalan Perubatan Swasta">Unit Kawalan Amalan Perubatan Swasta</option>
+                            <option value="Unit Kawalan Infeksi">Unit Kawalan Infeksi</option>
+                            <option value="Unit Kejuruteraan">Unit Kejuruteraan</option>
+                            <option value="Unit Kerja Sosial Perubatan">Unit Kerja Sosial Perubatan</option>
+                            <option value="Unit Keselamatan">Unit Keselamatan</option>
+                            <option value="Unit Medikolegal">Unit Medikolegal</option>
+                            <option value="Unit Pembangunan Insan">Unit Pembangunan Insan</option>
+                            <option value="Unit Pemulihan Carakerja">Unit Pemulihan Carakerja</option>
+                            <option value="Unit Pentadbiran Am">Unit Pentadbiran Am</option>
+                            <option value="Unit Perolehan, Aset & Stor">Unit Perolehan, Aset & Stor</option>
+                            <option value="Unit Perubatan Kesihatan Awam">Unit Perubatan Kesihatan Awam</option>
+                            <option value="Unit Psikologi & Kaunseling">Unit Psikologi & Kaunseling</option>
+                            <option value="Unit Rekod Perubatan">Unit Rekod Perubatan</option>
+                            <option value="Unit Transfusi Darah">Unit Transfusi Darah</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persetujuan Vaksinasi -->
+            <div class="space-y-4 mt-8">
+                <h2 class="text-lg font-semibold text-green-700 border-b pb-2"><i class="fas fa-file-signature mr-2"></i>Persetujuan Vaksinasi</h2>
+                
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <p class="text-sm text-gray-600 mb-3">Adakah anda bersetuju untuk menerima Vaksin Influenza 2026?</p>
+                    <div class="flex space-x-6">
+                        <label class="flex items-center cursor-pointer">
+                            <input type="radio" name="consent" value="Agree" required class="w-5 h-5 text-green-600 border-gray-300 focus:ring-green-500">
+                            <span class="ml-2 font-medium text-base">Saya Setuju</span>
+                        </label>
+                        <label class="flex items-center cursor-pointer">
+                            <input type="radio" name="consent" value="Disagree" class="w-5 h-5 text-red-600 border-gray-300 focus:ring-red-500">
+                            <span class="ml-2 font-medium text-base">Saya Tidak Setuju</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pilihan Janji Temu (Tersembunyi jika Tidak Setuju) -->
+            <div id="appointmentSection" class="space-y-4 mt-8 hidden">
+                <h2 class="text-lg font-semibold text-green-700 border-b pb-2"><i class="fas fa-calendar-check mr-2"></i>Slot Janji Temu</h2>
+                <p class="text-xs text-orange-600 font-medium mb-2"><i class="fas fa-info-circle mr-1"></i>Nota: Setiap slot masa adalah terhad kepada 110 orang kakitangan sahaja.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tarikh Pilihan</label>
+                        <select id="dateSelect" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-white text-base">
+                            <option value="">-- Pilih Tarikh --</option>
+                            <option value="8th July 2026">8 Julai 2026 (Rabu)</option>
+                            <option value="9th July 2026">9 Julai 2026 (Khamis)</option>
+                            <option value="10th July 2026">10 Julai 2026 (Jumaat)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Masa Pilihan</label>
+                        <select id="timeSelect" disabled class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-gray-50 disabled:opacity-50 text-base">
+                            <option value="">-- Pilih Masa --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Butang Hantar -->
+            <div class="pt-6">
+                <button type="submit" id="submitBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg shadow transition duration-200 flex justify-center items-center font-semibold text-base">
+                    <span>Hantar Borang</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Berjaya -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-all">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-2xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Borang Dihantar</h3>
+            <p class="text-gray-600 mb-6 text-sm">Maklum balas vaksinasi influenza anda telah berjaya direkodkan di dalam pangkalan data.</p>
+            <button onclick="resetForm()" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition text-base">
+                Selesai
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI ---
+        // GANTIKAN URL INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwad1FEAjAx_UWIT_kMvxoYH14mBpQgCHnYFqF1Bq4IZWfIw4eZNSq41m4V6Uz5TULF0A/exec'; 
+
+        // Definisi slot masa mengikut tarikh
+        const schedule = {
+            "8th July 2026": ["9am - 10am", "10am - 11am", "11am - 12nn", "2pm - 3pm", "3pm - 4pm"],
+            "9th July 2026": ["9am - 10am", "10am - 11am", "11am - 12nn", "2pm - 3pm", "3pm - 4pm"],
+            "10th July 2026": ["9am - 10am", "10am - 11am"]
+        };
+
+        // Simpan jumlah pendaftaran dalam memori tempatan
+        let databaseSlotCounts = {};
+
+        // Elemen-elemen DOM
+        const form = document.getElementById('bookingForm');
+        const consentRadios = document.getElementsByName('consent');
+        const appointmentSection = document.getElementById('appointmentSection');
+        const dateSelect = document.getElementById('dateSelect');
+        const timeSelect = document.getElementById('timeSelect');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageBox = document.getElementById('messageBox');
+        const successModal = document.getElementById('successModal');
+        const nricInput = document.getElementById('nric');
+        const refreshIcon = document.getElementById('refreshIcon');
+
+        // PENGENDALIAN FORMAT NRIC AUTOMATIK (Membuang bukan-digit & auto-sempang)
+        nricInput.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/\D/g, ''); // Buang semua bukan digit
+            
+            if (value.length > 12) {
+                value = value.slice(0, 12); // Hadkan kepada 12 digit maksimum
+            }
+            
+            let formatted = '';
+            if (value.length > 0) {
+                formatted += value.substring(0, 6);
+            }
+            if (value.length > 6) {
+                formatted += '-' + value.substring(6, 8);
+            }
+            if (value.length > 8) {
+                formatted += '-' + value.substring(8, 12);
+            }
+            
+            e.target.value = formatted;
+        });
+
+        // DAPATKAN MAKLUMAT KAPASITI SLOT DARIPADA DATABASE (REAL-TIME)
+        async function fetchSlotData() {
+            if (!refreshIcon) return;
+            refreshIcon.classList.add('fa-spin');
+            
+            try {
+                if (GOOGLE_SCRIPT_URL === '') {
+                    // MOD DEMO: Menggunakan data simulasi jika URL belum dipasang
+                    await new Promise(resolve => setTimeout(resolve, 800));
+                    databaseSlotCounts = {
+                        "8th July 2026_9am - 10am": 42,
+                        "8th July 2026_10am - 11am": 110, // Penuh
+                        "8th July 2026_11am - 12nn": 15,
+                        "8th July 2026_2pm - 3pm": 109,  // Tinggal 1
+                        "9th July 2026_10am - 11am": 65,
+                        "10th July 2026_9am - 10am": 110  // Penuh
+                    };
+                    renderDashboard(databaseSlotCounts, 341);
+                } else {
+                    const response = await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: "getSlots" })
+                    });
+                    const result = await response.json();
+                    if (result.status === "success") {
+                        databaseSlotCounts = result.slotCounts || {};
+                        renderDashboard(databaseSlotCounts, result.totalBookings || 0);
+                    }
+                }
+            } catch (err) {
+                console.error("Gagal mendapatkan status slot semasa:", err);
+            } finally {
+                refreshIcon.classList.remove('fa-spin');
+            }
+        }
+
+        // PAPAR KEPUTUSAN PADA PAPAN PEMUKA
+        function renderDashboard(counts, totalBookings) {
+            // Pengiraan slot tersisa untuk keseluruhan 1,300 slot limit
+            const remainingOverall = Math.max(0, 1300 - totalBookings);
+            document.getElementById('totalRemainingText').textContent = remainingOverall.toLocaleString();
+
+            // Hitung jumlah pendaftaran harian
+            let d1 = 0, d2 = 0, d3 = 0;
+            Object.keys(counts).forEach(key => {
+                const count = counts[key] || 0;
+                if (key.startsWith("8th July 2026")) d1 += count;
+                if (key.startsWith("9th July 2026")) d2 += count;
+                if (key.startsWith("10th July 2026")) d3 += count;
+            });
+
+            // Kemaskini Visual Progress Day 1 (Had Maksimum 5 slot x 110 = 550)
+            const d1Pct = Math.min(100, Math.round((d1 / 550) * 100));
+            document.getElementById('day1Percent').textContent = `${d1Pct}%`;
+            document.getElementById('day1Bar').style.width = `${d1Pct}%`;
+            document.getElementById('day1Text').textContent = `${Math.max(0, 550 - d1)} / 550 slot kosong`;
+
+            // Kemaskini Visual Progress Day 2 (Had Maksimum 5 slot x 110 = 550)
+            const d2Pct = Math.min(100, Math.round((d2 / 550) * 100));
+            document.getElementById('day2Percent').textContent = `${d2Pct}%`;
+            document.getElementById('day2Bar').style.width = `${d2Pct}%`;
+            document.getElementById('day2Text').textContent = `${Math.max(0, 550 - d2)} / 550 slot kosong`;
+
+            // Kemaskini Visual Progress Day 3 (Had Maksimum 2 slot x 110 = 220)
+            const d3Pct = Math.min(100, Math.round((d3 / 220) * 100));
+            document.getElementById('day3Percent').textContent = `${d3Pct}%`;
+            document.getElementById('day3Bar').style.width = `${d3Pct}%`;
+            document.getElementById('day3Text').textContent = `${Math.max(0, 220 - d3)} / 220 slot kosong`;
+
+            // Jika tarikh sudah dipilih, kemaskini status masa
+            if (dateSelect.value) {
+                updateTimeOptions(dateSelect.value);
+            }
+        }
+
+        // KEMASKINI PILIHAN DROPDOWN WAKTU SECARA DINAMIK
+        function updateTimeOptions(selectedDate) {
+            timeSelect.innerHTML = '<option value="">-- Pilih Masa --</option>';
+            
+            if (selectedDate && schedule[selectedDate]) {
+                schedule[selectedDate].forEach(time => {
+                    const key = `${selectedDate}_${time}`;
+                    const booked = databaseSlotCounts[key] || 0;
+                    const left = Math.max(0, 110 - booked);
+
+                    const option = document.createElement('option');
+                    option.value = time;
+
+                    if (left <= 0) {
+                        option.textContent = `${time} [PENUH / FULL]`;
+                        option.disabled = true;
+                        option.className = "text-red-500 font-semibold";
+                    } else {
+                        option.textContent = `${time} (${left} kosong)`;
+                        option.className = "text-green-800";
+                    }
+                    timeSelect.appendChild(option);
+                });
+                timeSelect.disabled = false;
+                timeSelect.classList.remove('bg-gray-50');
+            } else {
+                timeSelect.disabled = true;
+                timeSelect.classList.add('bg-gray-50');
+            }
+        }
+
+        // Mengendalikan Penukaran Status Persetujuan
+        Array.from(consentRadios).forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'Agree') {
+                    appointmentSection.classList.remove('hidden');
+                    dateSelect.setAttribute('required', 'true');
+                    timeSelect.setAttribute('required', 'true');
+                } else {
+                    appointmentSection.classList.add('hidden');
+                    dateSelect.removeAttribute('required');
+                    timeSelect.removeAttribute('required');
+                    dateSelect.value = '';
+                    timeSelect.innerHTML = '<option value="">-- Pilih Masa --</option>';
+                    timeSelect.disabled = true;
+                }
+            });
+        });
+
+        // Mengendalikan Pilihan Tarikh bagi mengisi Slot Masa secara Dinamik
+        dateSelect.addEventListener('change', (e) => {
+            updateTimeOptions(e.target.value);
+        });
+
+        // Utiliti Paparan Mesej
+        function showMessage(text, isError = false) {
+            messageBox.textContent = text;
+            messageBox.className = `p-4 rounded-lg font-medium text-sm mb-4 ${isError ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-blue-100 text-blue-700 border border-blue-200'}`;
+            messageBox.classList.remove('hidden');
+            messageBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Mengendalikan Penghantaran Borang
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            messageBox.classList.add('hidden');
+            
+            const nricValue = nricInput.value.trim();
+            const nricRegex = /^\d{6}-\d{2}-\d{4}$/;
+
+            // Validasi format NRIC sebelum menghantar ke Google Sheet
+            if (!nricRegex.test(nricValue)) {
+                showMessage("Sila pastikan Nombor Kad Pengenalan (NRIC) mengandungi 12 digit nombor yang lengkap.", true);
+                return;
+            }
+
+            const formData = {
+                name: document.getElementById('fullName').value.trim(),
+                nric: nricValue,
+                position: document.getElementById('position').value,
+                department: document.getElementById('department').value,
+                consent: document.querySelector('input[name="consent"]:checked').value,
+                date: document.getElementById('dateSelect').value,
+                time: document.getElementById('timeSelect').value
+            };
+
+            // Status Loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loader"></span> Memproses...';
+
+            try {
+                if (GOOGLE_SCRIPT_URL === '') {
+                    // MOD DEMO: Jika URL Google Script tidak diisi, simulasi penghantaran berjaya
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    // Rekod secara visual untuk demo
+                    if (formData.consent === 'Agree') {
+                        const key = `${formData.date}_${formData.time}`;
+                        databaseSlotCounts[key] = (databaseSlotCounts[key] || 0) + 1;
+                        let total = Object.values(databaseSlotCounts).reduce((a, b) => a + b, 0);
+                        renderDashboard(databaseSlotCounts, total);
+                    }
+                    
+                    showSuccess();
+                } else {
+                    // MOD PRODUKSI: Menghantar data ke Google Apps Script
+                    const response = await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        // Muat semula dashboard untuk dapatkan bilangan pendaftaran yang terkini
+                        await fetchSlotData();
+                        showSuccess();
+                    } else {
+                        throw new Error(result.message || "Ralat berlaku semasa membuat tempahan.");
+                    }
+                }
+            } catch (error) {
+                showMessage(error.message, true);
+            } finally {
+                // Set semula butang hantar
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>Hantar Borang</span>';
+            }
+        });
+
+        function showSuccess() {
+            successModal.classList.remove('hidden');
+        }
+
+        function resetForm() {
+            successModal.classList.add('hidden');
+            form.reset();
+            appointmentSection.classList.add('hidden');
+            timeSelect.innerHTML = '<option value="">-- Pilih Masa --</option>';
+            timeSelect.disabled = true;
+            timeSelect.classList.add('bg-gray-50');
+            messageBox.classList.add('hidden');
+            window.scrollTo(0,0);
+        }
+
+        // Mulakan semakan data slot sebaik sahaja laman web dimuatkan
+        window.addEventListener('load', fetchSlotData);
+    </script>
+</body>
+</html>
